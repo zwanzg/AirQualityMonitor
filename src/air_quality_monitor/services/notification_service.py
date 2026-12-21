@@ -2,15 +2,20 @@ from datetime import date
 
 from air_quality_monitor.models.complaint import Complaint
 from air_quality_monitor.models.institution_response import InstitutionResponse
+
+from air_quality_monitor.repositories.institution_response_repository import (
+    InstitutionResponseRepository,
+)
+
 from air_quality_monitor.services.response_tracker import get_pending_responses
 
 
 def get_resend_candidates(
-    responses: list[InstitutionResponse],
+    repository: InstitutionResponseRepository,
     complaint_id: str,
 ) -> list[InstitutionResponse]:
 
-    pending = get_pending_responses(responses)
+    pending = get_pending_responses(repository)
 
     return [
         response
@@ -21,7 +26,7 @@ def get_resend_candidates(
 
 def prepare_ombudsman_draft(
     complaint: Complaint,
-    responses: list[InstitutionResponse],
+    repository: InstitutionResponseRepository,
     today: date | None = None,
 ) -> str:
 
@@ -29,7 +34,7 @@ def prepare_ombudsman_draft(
         today = date.today()
 
     pending = get_resend_candidates(
-        responses,
+        repository,
         complaint.complaint_id,
     )
 

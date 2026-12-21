@@ -81,18 +81,32 @@ def test_run_cli_invalid_option(repository, monkeypatch, capsys):
     assert "Opțiune invalidă." in captured.out
 
 
+
 def test_run_cli_menu_options(repository, monkeypatch, capsys):
-    inputs = iter(["1", "2", "3", "4", "0"])
-    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
+    inputs = iter([
+        "1",       # Monitorizare și status
+        "2",       # Intră în submeniul Sesizări
+        "0",       # Ieșire din submeniul Sesizări
+        "3",       # Sesizări fără răspuns
+        "4",       # Setări
+        "0",       # Ieșire din aplicație
+    ])
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: next(inputs),
+    )
 
     run_cli(repository)
 
     captured = capsys.readouterr()
 
     assert "Monitorizare și status" in captured.out
-    assert "0383" in captured.out
+    assert "SESIZĂRI" in captured.out
     assert "Sesizări fără răspuns" in captured.out
     assert "Setări" in captured.out
+    assert "La revedere!" in captured.out
+
 
 
 def test_display_complaints_empty_repository(tmp_path, capsys):
