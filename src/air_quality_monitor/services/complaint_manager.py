@@ -1,53 +1,65 @@
-from air_quality_monitor.models.complaint import Complaint
-from air_quality_monitor.models.institution_response import InstitutionResponse
+from datetime import date
 
 from air_quality_monitor.models.complaint import Complaint
 from air_quality_monitor.models.institution_response import InstitutionResponse
+
+from air_quality_monitor.repositories.complaint_repository import (
+    ComplaintRepository,
+)
+
+from air_quality_monitor.repositories.institution_response_repository import (
+    InstitutionResponseRepository,
+)
 
 
 def add_complaint(
-    complaints: list[Complaint],
+    repository: ComplaintRepository,
     complaint: Complaint,
 ) -> None:
 
-    for existing in complaints:
-        if existing.complaint_id == complaint.complaint_id:
-            raise ValueError("A complaint with this ID already exists.")
+    existing = repository.get_by_id(complaint.complaint_id)
 
-    complaints.append(complaint)
+    if existing is not None:
+        raise ValueError(
+            f"Complaint {complaint.complaint_id} already exists."
+        )
+
+    repository.add(complaint)
 
 
 def get_complaint_by_id(
-    complaints: list[Complaint],
+    repository: ComplaintRepository,
     complaint_id: str,
 ) -> Complaint | None:
 
-    for complaint in complaints:
-        if complaint.complaint_id == complaint_id:
-            return complaint
-
-    return None
+    return repository.get_by_id(complaint_id)
 
 
 def associate_institution(
-    complaints: list[Complaint],
-    responses: list[InstitutionResponse],
+    complaint_repository: ComplaintRepository,
+    response_repository: InstitutionResponseRepository,
     complaint_id: str,
     institution_name: str,
-    sent_date,
+    sent_date: date,
 ) -> InstitutionResponse:
 
-    complaint = get_complaint_by_id(complaints, complaint_id)
+    complaint = complaint_repository.get_by_id(complaint_id)
 
     if complaint is None:
-        raise ValueError("Complaint does not exist.")
+        raise ValueError(
+            f"Complaint {complaint_id} does not exist."
+        )
 
-    for response in responses:
-        if (
-            response.complaint_id == complaint_id
-            and response.institution_name == institution_name
-        ):
-            raise ValueError("Institution is already associated with this complaint.")
+    existing = response_repository.get_by_complaint_and_institution(
+        complaint_id,
+        institution_name,
+    )
+
+    if existing is not None:
+        raise ValueError(
+            f"Institution {institution_name} is already associated "
+            f"with complaint {complaint_id}."
+        )
 
     response = InstitutionResponse(
         complaint_id=complaint_id,
@@ -55,6 +67,6 @@ def associate_institution(
         sent_date=sent_date,
     )
 
-    responses.append(response)
+    response_repository.add(response)
 
     return response
