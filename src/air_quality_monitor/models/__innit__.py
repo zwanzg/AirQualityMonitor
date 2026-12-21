@@ -1,0 +1,1 @@
+#Folderul models reprezinta datele: sesizari, institutii, raspunsuri, termene
